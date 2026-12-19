@@ -1,0 +1,93 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light dark">
+  <title>Krish Balani — Software Engineer</title>
+  <style>
+    :root {
+      color-scheme: light;
+      --bg: #eef2f8; --card: #fff; --text: #172033; --muted: #536078;
+      --accent: #4f46e5; --chip: #eef0ff; --border: #d9deea;
+      --shadow: 0 18px 50px rgb(29 41 68 / 12%);
+      font-family: Inter, ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+    }
+    @media (prefers-color-scheme: dark) {
+      :root:not([data-theme]) { color-scheme: dark; --bg:#101522; --card:#1a2232; --text:#f2f5fc; --muted:#b2bdd0; --accent:#a5a1ff; --chip:#292e4a; --border:#39445a; --shadow:0 18px 50px rgb(0 0 0 / 35%); }
+    }
+    :root[data-theme="dark"] { color-scheme:dark; --bg:#101522; --card:#1a2232; --text:#f2f5fc; --muted:#b2bdd0; --accent:#a5a1ff; --chip:#292e4a; --border:#39445a; --shadow:0 18px 50px rgb(0 0 0 / 35%); }
+    :root[data-theme="light"] { color-scheme:light; --bg:#eef2f8; --card:#fff; --text:#172033; --muted:#536078; --accent:#4f46e5; --chip:#eef0ff; --border:#d9deea; --shadow:0 18px 50px rgb(29 41 68 / 12%); }
+    *, *::before, *::after { box-sizing:border-box; }
+    body { min-height:100vh; margin:0; display:grid; place-items:center; padding:24px; background:var(--bg); color:var(--text); transition:background-color .25s ease,color .25s ease; }
+    .card { width:min(100%,420px); padding:28px; border:1px solid var(--border); border-radius:24px; background:var(--card); box-shadow:var(--shadow); transition:background-color .25s ease,border-color .25s ease,transform .2s ease; }
+    .card:hover { transform:translateY(-3px); }
+    .top { display:flex; justify-content:flex-end; }
+    button { font:inherit; cursor:pointer; }
+    .theme { padding:8px 12px; border:1px solid var(--border); border-radius:999px; background:transparent; color:var(--text); }
+    .avatar { width:88px; height:88px; margin:8px auto 18px; display:grid; place-items:center; border-radius:50%; background:var(--accent); color:#fff; font-size:1.8rem; font-weight:750; letter-spacing:.04em; }
+    h1 { margin:0; text-align:center; font-size:1.7rem; letter-spacing:-.03em; }
+    .role { margin:7px 0 12px; text-align:center; color:var(--accent); font-weight:650; }
+    .bio { margin:0 auto 22px; max-width:34ch; text-align:center; color:var(--muted); line-height:1.6; }
+    .skills { display:flex; justify-content:center; flex-wrap:wrap; gap:9px; margin-bottom:24px; }
+    .chip { padding:7px 12px; border-radius:999px; background:var(--chip); color:var(--text); font-size:.88rem; font-weight:600; }
+    .contact-label { margin:0 0 8px; color:var(--muted); font-size:.72rem; font-weight:750; letter-spacing:.12em; text-transform:uppercase; }
+    .contact-row { display:flex; align-items:center; gap:10px; min-width:0; padding:8px; border:1px solid var(--border); border-radius:12px; background:var(--bg); }
+    .email { flex:1 1 auto; min-width:0; overflow-wrap:anywhere; color:var(--text); font-size:clamp(.78rem, 3.8vw, .95rem); }
+    .copy { flex:0 0 auto; padding:9px 13px; border:0; border-radius:9px; background:var(--accent); color:#fff; font-size:.88rem; font-weight:700; transition:filter .18s ease,transform .18s ease; }
+    .copy:hover { filter:brightness(.92); transform:translateY(-1px); }
+    @media (max-width:350px) { .card { padding:22px 18px; } .contact-row { gap:6px; padding:7px; } .copy { padding:8px 10px; } }
+    button:focus-visible { outline:3px solid var(--accent); outline-offset:3px; }
+    .toast { position:fixed; left:50%; bottom:24px; transform:translate(-50%,12px); padding:10px 16px; border-radius:999px; background:var(--text); color:var(--card); opacity:0; pointer-events:none; transition:opacity .2s ease,transform .2s ease; }
+    .toast.show { opacity:1; transform:translate(-50%,0); }
+    @media (prefers-reduced-motion:reduce) { *,*::before,*::after { transition-duration:.01ms !important; scroll-behavior:auto !important; } }
+  </style>
+</head>
+<body>
+  <main class="card" aria-labelledby="name">
+    <div class="top"><button class="theme" id="themeToggle" type="button" aria-label="Switch to dark theme">🌙 Dark</button></div>
+    <div class="avatar" aria-hidden="true">KB</div>
+    <h1 id="name">Krish Balani</h1>
+    <p class="role">Software Engineer</p>
+    <p class="bio">Building full-stack web apps, REST APIs, and AI-powered solutions.</p>
+    <div class="skills" aria-label="Skills"><span class="chip">React.js</span><span class="chip">Python</span><span class="chip">REST APIs</span></div>
+    <section aria-label="Contact">
+      <p class="contact-label">Contact now</p>
+      <div class="contact-row">
+        <span class="email" id="emailAddress">krishbalani1@gmail.com</span>
+        <button class="copy" id="copyEmail" type="button" aria-label="Copy email address">Copy</button>
+      </div>
+    </section>
+  </main>
+  <div class="toast" id="toast" role="status" aria-live="polite">Copied!</div>
+  <script>
+    (() => {
+      const root = document.documentElement;
+      const toggle = document.getElementById('themeToggle');
+      const saved = localStorage.getItem('profile-theme');
+      let theme = saved === 'light' || saved === 'dark' ? saved : (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
+      function applyTheme() {
+        root.dataset.theme = theme;
+        toggle.textContent = theme === 'dark' ? '☀️ Light' : '🌙 Dark';
+        toggle.setAttribute('aria-label', `Switch to ${theme === 'dark' ? 'light' : 'dark'} theme`);
+      }
+      applyTheme();
+      toggle.addEventListener('click', () => { theme = theme === 'dark' ? 'light' : 'dark'; localStorage.setItem('profile-theme', theme); applyTheme(); });
+      const toast = document.getElementById('toast');
+      document.getElementById('copyEmail').addEventListener('click', async () => {
+        const email = 'krishbalani1@gmail.com';
+        try {
+          if (navigator.clipboard && window.isSecureContext) await navigator.clipboard.writeText(email);
+          else {
+            const field = document.createElement('textarea'); field.value = email; field.style.position = 'fixed'; field.style.opacity = '0';
+            document.body.appendChild(field); field.select();
+            const copied = document.execCommand('copy'); field.remove();
+            if (!copied) throw new Error('Copy failed');
+          }
+          toast.classList.add('show'); window.setTimeout(() => toast.classList.remove('show'), 1800);
+        } catch { toast.textContent = 'Copy failed'; toast.classList.add('show'); window.setTimeout(() => { toast.classList.remove('show'); toast.textContent = 'Copied!'; }, 1800); }
+      });
+    })();
+  </script>
+</body>
+</html>
